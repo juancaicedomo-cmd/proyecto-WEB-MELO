@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Administración — ShopEasy</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="/css/store.css" />
+  </head>
+  <body class="admin-body">
+    <aside class="admin-sidebar">
+      <div class="brand-side">
+        <div class="d-flex align-items-center gap-2 text-white mb-1">
+          <span class="logo-mini"><i class="bi bi-bag-heart-fill"></i></span>
+          <span class="fw-bold fs-5">ShopEasy</span>
+        </div>
+        <p class="small text-white-50 mb-0">Panel administrador</p>
+      </div>
+      <nav class="nav flex-column px-2 admin-nav-side">
+        <a class="nav-link active rounded-end-pill" href="#" data-panel="productos"><i class="bi bi-box-seam me-2"></i>Productos</a>
+        <a class="nav-link rounded-end-pill" href="#" data-panel="usuarios"><i class="bi bi-people me-2"></i>Usuarios</a>
+        <a class="nav-link rounded-end-pill" href="#" data-panel="pedidos"><i class="bi bi-receipt me-2"></i>Pedidos</a>
+      </nav>
+      <div class="px-3 mt-4 pt-3 border-top border-secondary">
+        <a class="btn btn-outline-light btn-sm w-100 rounded-pill" href="/index.html"><i class="bi bi-arrow-left me-1"></i>Volver a la tienda</a>
+      </div>
+    </aside>
+
+    <div class="admin-main">
+      <header class="admin-topbar">
+        <div>
+          <h1 class="h5 mb-0 fw-bold" id="adminPageTitle">Productos</h1>
+          <p class="small text-muted mb-0" id="adminPageSub">Catálogo y stock</p>
+        </div>
+        <div class="d-flex gap-2 flex-wrap">
+          <span class="badge bg-primary bg-opacity-10 text-primary align-self-center px-3 py-2">Rol: administrador</span>
+        </div>
+      </header>
+
+      <div class="admin-content">
+        <div id="alertas" class="store-alert-host mb-3"></div>
+
+        <section id="panel-productos">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <p class="text-muted small mb-0">Alta, edición y baja de artículos.</p>
+            <button type="button" class="btn btn-primary rounded-pill px-3 fw-semibold" id="btnNuevo">
+              <i class="bi bi-plus-lg me-1"></i>Nuevo producto
+            </button>
+          </div>
+          <div class="admin-table-wrap table-responsive">
+            <table class="table table-hover align-middle">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Imagen</th>
+                  <th>Nombre</th>
+                  <th>Precio</th>
+                  <th>Stock</th>
+                  <th class="text-end">Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyProductos"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="panel-usuarios" class="d-none">
+          <p class="text-muted small mb-3">Listado de cuentas registradas (solo lectura).</p>
+          <div class="admin-table-wrap table-responsive">
+            <table class="table table-hover align-middle">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Nombre</th>
+                  <th>Email</th>
+                  <th>Rol</th>
+                  <th>Alta</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyUsuarios">
+                <tr><td colspan="5" class="text-muted small">Cargando…</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="panel-pedidos" class="d-none">
+          <p class="text-muted small mb-3">Historial de pedidos realizados en la tienda.</p>
+          <div class="admin-table-wrap table-responsive">
+            <table class="table table-hover align-middle">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Cliente</th>
+                  <th>Email</th>
+                  <th>Total</th>
+                  <th>Fecha</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyPedidos">
+                <tr><td colspan="5" class="text-muted small">Cargando…</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <div class="modal fade" id="modalProd" tabindex="-1">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4 border-0 shadow-lg">
+          <div class="modal-header border-0 pb-0">
+            <h5 class="modal-title fw-bold" id="modalTitle">Producto</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body pt-2">
+            <form id="formProd" novalidate>
+              <input type="hidden" id="editId" value="" />
+              <div class="mb-3">
+                <label class="form-label small fw-semibold">Nombre</label>
+                <input class="form-control rounded-3" id="fNombre" required minlength="2" />
+              </div>
+              <div class="mb-3">
+                <label class="form-label small fw-semibold">Descripción</label>
+                <textarea class="form-control rounded-3" id="fDesc" rows="2"></textarea>
+              </div>
+              <div class="row g-2">
+                <div class="col-6">
+                  <label class="form-label small fw-semibold">Precio ($)</label>
+                  <input type="number" step="0.01" min="0" class="form-control rounded-3" id="fPrecio" required />
+                </div>
+                <div class="col-6">
+                  <label class="form-label small fw-semibold">Stock</label>
+                  <input type="number" min="0" step="1" class="form-control rounded-3" id="fStock" required />
+                </div>
+              </div>
+              <div class="mb-0 mt-3">
+                <label class="form-label small fw-semibold">URL imagen</label>
+                <input type="url" class="form-control rounded-3" id="fImg" placeholder="https://..." />
+              </div>
+            </form>
+          </div>
+          <div class="modal-footer border-0 pt-0">
+            <button type="button" class="btn btn-light rounded-pill" data-bs-dismiss="modal">Cancelar</button>
+            <button type="button" class="btn btn-primary rounded-pill px-4 fw-semibold" id="btnGuardar">Guardar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/js/config.js"></script>
+    <script src="/js/auth.js"></script>
+    <script src="/js/ui.js"></script>
+    <script src="/js/store-utils.js"></script>
+    <script>
+      (function () {
+        if (!getToken()) {
+          window.location.href = '/login.html';
+          return;
+        }
+        const u = getUsuario();
+        if (!u || u.rol !== 'admin') {
+          document.body.innerHTML =
+            '<div class="p-5 text-center"><p class="text-danger fw-semibold">Sin permisos de administrador.</p><a href="/index.html">Volver al inicio</a></div>';
+          return;
+        }
+
+        const titles = {
+          productos: ['Productos', 'Catálogo y stock'],
+          usuarios: ['Usuarios', 'Cuentas registradas'],
+          pedidos: ['Pedidos', 'Ventas realizadas'],
+        };
+
+        let productListCache = [];
+
+        function setPanel(name) {
+          document.getElementById('panel-productos').classList.toggle('d-none', name !== 'productos');
+          document.getElementById('panel-usuarios').classList.toggle('d-none', name !== 'usuarios');
+          document.getElementById('panel-pedidos').classList.toggle('d-none', name !== 'pedidos');
+          document.querySelectorAll('.admin-nav-side .nav-link').forEach((a) => {
+            a.classList.toggle('active', a.getAttribute('data-panel') === name);
+          });
+          const t = titles[name];
+          if (t) {
+            document.getElementById('adminPageTitle').textContent = t[0];
+            document.getElementById('adminPageSub').textContent = t[1];
+          }
+        }
+
+        document.querySelectorAll('.admin-nav-side .nav-link').forEach((a) => {
+          a.addEventListener('click', (e) => {
+            e.preventDefault();
+            const name = a.getAttribute('data-panel');
+            setPanel(name);
+            if (name === 'usuarios') cargarUsuarios();
+            if (name === 'pedidos') cargarPedidos();
+          });
+        });
+
+        const tbodyP = document.getElementById('tbodyProductos');
+        const modalEl = document.getElementById('modalProd');
+        const modal = new bootstrap.Modal(modalEl);
+
+        async function cargarTablaProductos() {
+          try {
+            const data = await fetchJson(`${API_BASE}/api/productos`, { headers: authHeaders() });
+            productListCache = data.productos || [];
+            tbodyP.innerHTML = '';
+            for (const p of productListCache) {
+              const tr = document.createElement('tr');
+              const thumb = p.imagen
+                ? `<img src="${escapeHtml(p.imagen)}" alt="" class="rounded-3 shadow-sm" width="56" height="56" style="object-fit: cover" />`
+                : '—';
+              tr.innerHTML = `
+                <td class="text-muted small">#${p.id}</td>
+                <td>${thumb}</td>
+                <td class="fw-semibold">${escapeHtml(p.nombre)}</td>
+                <td>${formatPrice(p.precio)}</td>
+                <td><span class="badge bg-light text-dark border">${p.stock}</span></td>
+                <td class="text-end">
+                  <button type="button" class="btn btn-sm btn-outline-primary btn-admin-edit me-1 rounded-pill btn-edit" data-id="${p.id}"><i class="bi bi-pencil"></i></button>
+                  <button type="button" class="btn btn-sm btn-outline-danger btn-admin-del rounded-pill btn-del" data-id="${p.id}"><i class="bi bi-trash"></i></button>
+                </td>`;
+              tbodyP.appendChild(tr);
+            }
+            tbodyP.querySelectorAll('.btn-edit').forEach((btn) => {
+              btn.addEventListener('click', () => abrirEditar(Number(btn.dataset.id)));
+            });
+            tbodyP.querySelectorAll('.btn-del').forEach((btn) => {
+              btn.addEventListener('click', () => eliminar(Number(btn.dataset.id)));
+            });
+          } catch (e) {
+            showAlert('alertas', e.message, 'danger');
+          }
+        }
+
+        function abrirEditar(id) {
+          const p = productListCache.find((x) => x.id === id);
+          if (!p) return;
+          document.getElementById('modalTitle').textContent = 'Editar producto';
+          document.getElementById('editId').value = String(p.id);
+          document.getElementById('fNombre').value = p.nombre;
+          document.getElementById('fDesc').value = p.descripcion || '';
+          document.getElementById('fPrecio').value = p.precio;
+          document.getElementById('fStock').value = p.stock;
+          document.getElementById('fImg').value = p.imagen || '';
+          modal.show();
+        }
+
+        document.getElementById('btnNuevo').addEventListener('click', () => {
+          document.getElementById('modalTitle').textContent = 'Nuevo producto';
+          document.getElementById('editId').value = '';
+          document.getElementById('formProd').reset();
+          modal.show();
+        });
+
+        document.getElementById('btnGuardar').addEventListener('click', async () => {
+          const form = document.getElementById('formProd');
+          if (!form.checkValidity()) {
+            form.classList.add('was-validated');
+            return;
+          }
+          const body = {
+            nombre: document.getElementById('fNombre').value.trim(),
+            descripcion: document.getElementById('fDesc').value.trim(),
+            precio: Number(document.getElementById('fPrecio').value),
+            stock: Number(document.getElementById('fStock').value),
+            imagen: document.getElementById('fImg').value.trim() || null,
+          };
+          const editId = document.getElementById('editId').value;
+          try {
+            if (editId) {
+              await fetchJson(`${API_BASE}/api/productos/${editId}`, {
+                method: 'PUT',
+                headers: authHeaders(),
+                body: JSON.stringify(body),
+              });
+              showAlert('alertas', 'Producto actualizado.', 'success');
+            } else {
+              await fetchJson(`${API_BASE}/api/productos`, {
+                method: 'POST',
+                headers: authHeaders(),
+                body: JSON.stringify(body),
+              });
+              showAlert('alertas', 'Producto creado.', 'success');
+            }
+            modal.hide();
+            cargarTablaProductos();
+          } catch (e) {
+            showAlert('alertas', e.message, 'danger');
+          }
+        });
+
+        async function eliminar(id) {
+          if (!confirm('¿Eliminar este producto?')) return;
+          try {
+            await fetchJson(`${API_BASE}/api/productos/${id}`, { method: 'DELETE', headers: authHeaders() });
+            showAlert('alertas', 'Producto eliminado.', 'success');
+            cargarTablaProductos();
+          } catch (e) {
+            showAlert('alertas', e.message, 'danger');
+          }
+        }
+
+        async function cargarUsuarios() {
+          const tb = document.getElementById('tbodyUsuarios');
+          tb.innerHTML = '<tr><td colspan="5" class="text-muted small">Cargando…</td></tr>';
+          try {
+            const data = await fetchJson(`${API_BASE}/api/usuarios`, { headers: authHeaders() });
+            tb.innerHTML = '';
+            if (!data.usuarios.length) {
+              tb.innerHTML = '<tr><td colspan="5">Sin usuarios.</td></tr>';
+              return;
+            }
+            for (const x of data.usuarios) {
+              const tr = document.createElement('tr');
+              const fecha = x.created_at ? new Date(x.created_at).toLocaleString() : '—';
+              tr.innerHTML = `
+                <td>#${x.id}</td>
+                <td>${escapeHtml(x.nombre)}</td>
+                <td>${escapeHtml(x.email)}</td>
+                <td><span class="badge ${x.rol === 'admin' ? 'bg-danger' : 'bg-secondary'}">${escapeHtml(x.rol)}</span></td>
+                <td class="small text-muted">${fecha}</td>`;
+              tb.appendChild(tr);
+            }
+          } catch (e) {
+            tb.innerHTML = `<tr><td colspan="5" class="text-danger">${escapeHtml(e.message)}</td></tr>`;
+          }
+        }
+
+        async function cargarPedidos() {
+          const tb = document.getElementById('tbodyPedidos');
+          tb.innerHTML = '<tr><td colspan="5" class="text-muted small">Cargando…</td></tr>';
+          try {
+            const data = await fetchJson(`${API_BASE}/api/pedidos`, { headers: authHeaders() });
+            tb.innerHTML = '';
+            if (!data.pedidos.length) {
+              tb.innerHTML = '<tr><td colspan="5">Sin pedidos todavía.</td></tr>';
+              return;
+            }
+            for (const o of data.pedidos) {
+              const tr = document.createElement('tr');
+              const fecha = o.fecha ? new Date(o.fecha).toLocaleString() : '—';
+              tr.innerHTML = `
+                <td>#${o.id}</td>
+                <td>${escapeHtml(o.usuario_nombre || '')}</td>
+                <td class="small">${escapeHtml(o.usuario_email || '')}</td>
+                <td class="fw-bold">${formatPrice(o.total)}</td>
+                <td class="small text-muted">${fecha}</td>`;
+              tb.appendChild(tr);
+            }
+          } catch (e) {
+            tb.innerHTML = `<tr><td colspan="5" class="text-danger">${escapeHtml(e.message)}</td></tr>`;
+          }
+        }
+
+        cargarTablaProductos();
+      })();
+    </script>
+  </body>
+</html>

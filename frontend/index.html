@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ShopEasy — Tienda de Comida</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="/css/store.css" />
+  </head>
+  <body class="food-theme">
+    <div id="store-navbar-mount" data-active="home"></div>
+
+    <!-- HERO -->
+    <header class="store-hero position-relative">
+      <div class="hero-overlay"></div>
+      <div class="container-xxl position-relative z-1 py-5">
+        <div class="row align-items-center py-5">
+          <div class="col-lg-7 py-5">
+            <h1 class="display-3 fw-bold mb-4 text-white hero-title">
+              Comida rica,<br><span class="text-accent">pedida fácil.</span>
+            </h1>
+            <p class="lead mb-5 text-white-50 hero-subtitle">
+              Pizzas, hamburguesas, sushi, pastas y más. Elige lo que quieras y lo tendrás en tus manos.
+            </p>
+            <div class="d-flex flex-wrap gap-3">
+              <a href="/menu.html" class="btn btn-accent btn-lg rounded-pill px-5 fw-bold shadow-lg hero-btn">
+                <i class="bi bi-journal-text me-2"></i>Ver el Menú
+              </a>
+              <a href="#catalogo" class="btn btn-outline-light btn-lg rounded-pill px-4 fw-bold hero-btn-outline">
+                <i class="bi bi-arrow-down me-2"></i>Ver productos
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- CÓMO FUNCIONA -->
+    <section id="como-funciona" class="py-5 bg-white">
+      <div class="container-xxl py-4">
+        <div class="text-center mb-5 section-header">
+          <h2 class="display-6 fw-bold mt-2">¿Cómo pedir?</h2>
+          <p class="text-muted lead mx-auto" style="max-width: 500px;">Solo 3 pasos y tu comida está lista.</p>
+        </div>
+        <div class="row g-4 text-center">
+          <div class="col-md-4">
+            <div class="step-card p-4 rounded-4 h-100">
+              <div class="step-icon-wrap bg-primary-light text-primary mb-4 mx-auto">
+                <i class="bi bi-search fs-1"></i>
+              </div>
+              <h3 class="h5 fw-bold">1. Explora el menú</h3>
+              <p class="text-muted small">Entra al menú, elige lo que te dé ganas y agrégalo al carrito.</p>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="step-card p-4 rounded-4 h-100">
+              <div class="step-icon-wrap bg-accent-light text-accent mb-4 mx-auto">
+                <i class="bi bi-cart-check fs-1"></i>
+              </div>
+              <h3 class="h5 fw-bold">2. Confirma tu pedido</h3>
+              <p class="text-muted small">Revisa tu carrito y haz clic en "Comprar ahora" para terminar.</p>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="step-card p-4 rounded-4 h-100">
+              <div class="step-icon-wrap bg-success-light text-success mb-4 mx-auto">
+                <i class="bi bi-check-circle fs-1"></i>
+              </div>
+              <h3 class="h5 fw-bold">3. ¡Listo!</h3>
+              <p class="text-muted small">Tu pedido queda registrado y lo puedes ver en "Mis Pedidos".</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CATÁLOGO -->
+    <main class="py-5 bg-light" id="catalogo">
+      <div class="container-xxl py-4">
+        <div class="text-center mb-5">
+          <h2 class="display-6 fw-bold">Nuestros Productos</h2>
+          <p class="text-muted">Añade lo que quieras al carrito y pide cuando estés listo.</p>
+        </div>
+
+        <div id="alertas" class="mb-4"></div>
+        <div class="row g-4" id="lista-productos">
+          <div class="text-center py-5">
+            <div class="spinner-border text-accent" role="status">
+              <span class="visually-hidden">Cargando...</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="text-center mt-5">
+          <a href="/menu.html" class="btn btn-outline-dark rounded-pill px-5 fw-bold">
+            <i class="bi bi-journal-text me-2"></i>Ver menú completo
+          </a>
+        </div>
+      </div>
+    </main>
+
+    <!-- FOOTER SIMPLE -->
+    <footer class="store-footer py-4 mt-auto text-white" style="background: #0f172a;">
+      <div class="container-xxl">
+        <div class="row g-4 mb-3">
+          <div class="col-md-6">
+            <a class="d-flex align-items-center gap-2 text-white text-decoration-none mb-2" href="/index.html">
+              <span class="store-logo-mark"><i class="bi bi-shop"></i></span>
+              <span class="fs-5 fw-bold">ShopEasy</span>
+            </a>
+            <p class="text-white-50 small mb-0">Tienda de comida online.</p>
+          </div>
+          <div class="col-md-3">
+            <h6 class="fw-bold mb-3 text-uppercase" style="font-size: 0.75rem; letter-spacing: 0.05em;">Páginas</h6>
+            <ul class="list-unstyled footer-links">
+              <li><a href="/index.html">Inicio</a></li>
+              <li><a href="/menu.html">Menú</a></li>
+              <li><a href="/carrito.html">Carrito</a></li>
+              <li><a href="/dashboard.html">Mis Pedidos</a></li>
+            </ul>
+          </div>
+          <div class="col-md-3">
+            <h6 class="fw-bold mb-3 text-uppercase" style="font-size: 0.75rem; letter-spacing: 0.05em;">Cuenta</h6>
+            <ul class="list-unstyled footer-links">
+              <li><a href="/login.html">Iniciar sesión</a></li>
+              <li><a href="/register.html">Registrarse</a></li>
+            </ul>
+          </div>
+        </div>
+        <hr class="border-secondary opacity-25 mb-3">
+        <p class="small text-center mb-0 text-white-50">&copy; 2024 ShopEasy</p>
+      </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/js/config.js"></script>
+    <script src="/js/auth.js"></script>
+    <script src="/js/ui.js"></script>
+    <script src="/js/store-utils.js"></script>
+    <script src="/js/store-nav.js"></script>
+    <script src="/js/productos-comida.js"></script>
+    <script>
+      (function () {
+        const cont = document.getElementById('lista-productos');
+
+        async function cargar() {
+          let productos = [];
+          try {
+            const data = await fetchJson(`${API_BASE}/api/productos`);
+            productos = Array.isArray(data) ? data : (data.productos || []);
+          } catch (err) {
+            console.warn('Usando fallback:', err);
+            productos = typeof PRODUCTOS_COMIDA_FALLBACK !== 'undefined' ? PRODUCTOS_COMIDA_FALLBACK : [];
+          }
+
+          if (!productos || productos.length === 0) {
+            cont.innerHTML = '<div class="col-12"><div class="alert alert-info border-0 rounded-4 shadow-sm"><i class="bi bi-info-circle me-2"></i>No hay productos disponibles en este momento.</div></div>';
+            return;
+          }
+
+          // Mostrar solo los primeros 6 en la home
+          const muestra = productos.slice(0, 6);
+          let html = '';
+          for (const p of muestra) {
+            const priceText = typeof formatPrice === 'function' ? formatPrice(p.precio) : '$' + Number(p.precio).toFixed(2);
+            html += `
+            <div class="col-md-6 col-lg-4">
+              <div class="card h-100 product-card border-0 shadow-sm rounded-4 overflow-hidden bg-white">
+                <div class="img-wrap position-relative">
+                  <img src="${escapeHtml(p.imagen || '')}" class="card-img-top" alt="${escapeHtml(p.nombre)}" style="height: 220px; object-fit: cover;" loading="lazy">
+                  <div class="price-badge position-absolute bg-accent text-white fw-bold px-3 py-1 rounded-pill shadow-sm" style="top: 12px; right: 12px;">
+                    ${priceText}
+                  </div>
+                </div>
+                <div class="card-body p-4 d-flex flex-column">
+                  <h3 class="h6 fw-bold mb-2 text-dark">${escapeHtml(p.nombre)}</h3>
+                  <p class="text-muted small mb-4 flex-grow-1 line-clamp-2">${escapeHtml(p.descripcion || '')}</p>
+                  <button class="btn btn-primary w-100 rounded-pill fw-bold py-2 btn-add" data-id="${p.id}">
+                    <i class="bi bi-cart-plus me-2"></i>Añadir al carrito
+                  </button>
+                </div>
+              </div>
+            </div>`;
+          }
+          cont.innerHTML = html;
+
+          cont.querySelectorAll('.btn-add').forEach(btn => {
+            btn.addEventListener('click', async () => {
+              if (!getToken()) { window.location.href = '/login.html'; return; }
+              const id = parseInt(btn.dataset.id, 10);
+              const originalText = btn.innerHTML;
+              btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Añadiendo...';
+              btn.disabled = true;
+              try {
+                await fetchJson(`${API_BASE}/api/carrito`, {
+                  method: 'POST',
+                  headers: authHeaders(),
+                  body: JSON.stringify({ producto_id: id, cantidad: 1 })
+                });
+                btn.innerHTML = '<i class="bi bi-check2 me-2"></i>Añadido';
+                btn.classList.replace('btn-primary', 'btn-success');
+                setTimeout(() => {
+                  btn.innerHTML = originalText;
+                  btn.classList.replace('btn-success', 'btn-primary');
+                  btn.disabled = false;
+                }, 2000);
+                if (window.StoreNav && window.StoreNav.refreshCartCount) {
+                  StoreNav.refreshCartCount();
+                }
+              } catch (e) {
+                showAlert('alertas', 'Error: ' + e.message, 'danger');
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+              }
+            });
+          });
+        }
+
+        cargar();
+      })();
+    </script>
+  </body>
+</html>

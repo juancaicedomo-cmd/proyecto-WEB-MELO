@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Menú — ShopEasy</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="/css/store.css" />
+    <style>
+      body { font-family: 'Poppins', sans-serif; background: #f8fafc; }
+
+      /* Categorías */
+      .category-bar {
+        background: white;
+        border-bottom: 1px solid #e5e7eb;
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+      }
+      .cat-btn {
+        background: none;
+        border: 2px solid transparent;
+        border-radius: 50px;
+        padding: 0.45rem 1.25rem;
+        font-weight: 600;
+        font-size: 0.9rem;
+        color: #64748b;
+        cursor: pointer;
+        transition: all 0.25s ease;
+        white-space: nowrap;
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+      }
+      .cat-btn:hover {
+        background: #fff4ed;
+        border-color: #ff5e14;
+        color: #ff5e14;
+      }
+      .cat-btn.active {
+        background: #ff5e14;
+        border-color: #ff5e14;
+        color: white;
+      }
+      .cat-btn i { font-size: 1rem; }
+
+      /* Hero del menú */
+      .menu-hero {
+        background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+        padding: 3rem 0 2rem;
+        position: relative;
+        overflow: hidden;
+      }
+      .menu-hero::before {
+        content: '';
+        position: absolute;
+        right: -5%;
+        top: -30%;
+        width: 500px;
+        height: 500px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(255,94,20,0.15) 0%, transparent 70%);
+      }
+
+      /* Cards de producto */
+      .food-card {
+        background: white;
+        border-radius: 20px;
+        overflow: hidden;
+        border: 1px solid #e5e7eb;
+        box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+        transition: all 0.3s ease;
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+      }
+      .food-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 16px 35px rgba(0,0,0,0.1);
+        border-color: #fdba74;
+      }
+      .food-card .img-container {
+        position: relative;
+        overflow: hidden;
+        height: 200px;
+      }
+      .food-card img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.5s ease;
+      }
+      .food-card:hover img {
+        transform: scale(1.1);
+      }
+      .food-card .cat-tag {
+        position: absolute;
+        top: 12px;
+        left: 12px;
+        background: rgba(255,255,255,0.92);
+        backdrop-filter: blur(6px);
+        border-radius: 50px;
+        padding: 0.3rem 0.85rem;
+        font-size: 0.75rem;
+        font-weight: 700;
+        color: #ff5e14;
+      }
+      .food-card .price-tag {
+        position: absolute;
+        bottom: 12px;
+        right: 12px;
+        background: #ff5e14;
+        color: white;
+        border-radius: 50px;
+        padding: 0.3rem 0.9rem;
+        font-size: 1rem;
+        font-weight: 800;
+      }
+      .food-card .card-body {
+        padding: 1.25rem;
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+      }
+      .food-card h3 { font-size: 1.05rem; font-weight: 700; margin-bottom: 0.4rem; }
+      .food-card p { font-size: 0.85rem; color: #64748b; flex: 1; margin-bottom: 1rem; line-height: 1.5; }
+      .btn-add-food {
+        background: #0f172a;
+        color: white;
+        border: none;
+        border-radius: 12px;
+        padding: 0.65rem 1rem;
+        font-weight: 700;
+        font-size: 0.9rem;
+        transition: all 0.25s;
+        width: 100%;
+      }
+      .btn-add-food:hover:not(:disabled) {
+        background: #ff5e14;
+        transform: translateY(-2px);
+      }
+      .btn-add-food:disabled { opacity: 0.6; }
+      .btn-add-food.success { background: #16a34a; }
+
+      /* Buscador */
+      .search-input {
+        border-radius: 50px;
+        border: 2px solid #e5e7eb;
+        padding: 0.7rem 1.25rem 0.7rem 3rem;
+        font-size: 0.95rem;
+        font-family: 'Poppins', sans-serif;
+        transition: all 0.2s;
+        width: 100%;
+        max-width: 380px;
+      }
+      .search-input:focus {
+        outline: none;
+        border-color: #ff5e14;
+        box-shadow: 0 0 0 4px rgba(255,94,20,0.1);
+      }
+      .search-wrap { position: relative; }
+      .search-wrap i {
+        position: absolute;
+        left: 1rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #94a3b8;
+        font-size: 1rem;
+      }
+
+      /* Sección título */
+      .section-title {
+        font-size: 1.5rem;
+        font-weight: 800;
+        color: #0f172a;
+        margin-bottom: 1.5rem;
+        position: relative;
+        display: inline-block;
+      }
+      .section-title::after {
+        content: '';
+        position: absolute;
+        left: 0; bottom: -6px;
+        width: 40px; height: 4px;
+        background: #ff5e14;
+        border-radius: 2px;
+      }
+
+      /* Empty state */
+      .empty-menu {
+        text-align: center;
+        padding: 4rem 2rem;
+        color: #94a3b8;
+      }
+      .empty-menu i { font-size: 4rem; color: #cbd5e1; display: block; margin-bottom: 1rem; }
+    </style>
+  </head>
+  <body class="food-theme">
+    <div id="store-navbar-mount" data-active="menu"></div>
+
+    <!-- HERO -->
+    <div class="menu-hero text-white">
+      <div class="container-xxl position-relative z-1">
+        <div class="row align-items-center g-4">
+          <div class="col-lg-8">
+            <p class="text-warning fw-bold small mb-2 text-uppercase tracking-wide"><i class="bi bi-fire me-1"></i>Menú completo</p>
+            <h1 class="display-5 fw-bold mb-3">Elige tu platillo favorito</h1>
+            <p class="text-white-50 mb-0 lead">Pizzas, hamburguesas, sushi, pastas, postres y bebidas. Todo preparado con ingredientes frescos.</p>
+          </div>
+          <div class="col-lg-4 text-lg-end">
+            <div class="search-wrap d-inline-block w-100">
+              <i class="bi bi-search"></i>
+              <input type="text" id="searchInput" class="search-input" placeholder="Buscar platillo..." />
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BARRA DE CATEGORÍAS -->
+    <div class="category-bar">
+      <div class="container-xxl py-2">
+        <div class="d-flex gap-2 overflow-auto pb-1" id="categorias-bar">
+          <button class="cat-btn active" data-cat="Todos"><i class="bi bi-grid-3x3-gap-fill"></i> Todos</button>
+          <button class="cat-btn" data-cat="Pizzas"><i class="bi bi-stop-circle"></i> Pizzas</button>
+          <button class="cat-btn" data-cat="Hamburguesas"><i class="bi bi-layers"></i> Hamburguesas</button>
+          <button class="cat-btn" data-cat="Ensaladas"><i class="bi bi-leaf"></i> Ensaladas</button>
+          <button class="cat-btn" data-cat="Pastas"><i class="bi bi-align-center"></i> Pastas</button>
+          <button class="cat-btn" data-cat="Sushi"><i class="bi bi-circle"></i> Sushi</button>
+          <button class="cat-btn" data-cat="Postres"><i class="bi bi-cake2"></i> Postres</button>
+          <button class="cat-btn" data-cat="Bebidas"><i class="bi bi-cup-straw"></i> Bebidas</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MENÚ PRINCIPAL -->
+    <main class="container-xxl py-5">
+      <div id="alertas" class="mb-4 store-alert-host"></div>
+
+      <div id="titulo-seccion" class="mb-4">
+        <span class="section-title">Todos los Platillos</span>
+      </div>
+
+      <div class="row g-4" id="lista-menu">
+        <div class="col-12 text-center py-5">
+          <div class="spinner-border text-warning" role="status"></div>
+          <p class="mt-3 text-muted">Cargando menú...</p>
+        </div>
+      </div>
+    </main>
+
+    <footer class="store-footer py-4 mt-3">
+      <div class="container-xxl text-center">
+        <p class="small mb-0 text-white-50">&copy; 2024 ShopEasy — Tienda de Comida</p>
+      </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/js/config.js"></script>
+    <script src="/js/auth.js"></script>
+    <script src="/js/ui.js"></script>
+    <script src="/js/store-utils.js"></script>
+    <script src="/js/store-nav.js"></script>
+    <script src="/js/productos-comida.js"></script>
+    <script>
+      (function () {
+        let allProductos = [];
+        let categoriaActiva = 'Todos';
+        let busqueda = '';
+
+        async function cargarProductos() {
+          try {
+            const data = await fetchJson(`${API_BASE}/api/productos`);
+            // el backend devuelve { ok: true, productos: [...] }
+            allProductos = Array.isArray(data) ? data : (data.productos || []);
+          } catch (e) {
+            console.warn('Usando fallback:', e.message);
+            allProductos = typeof PRODUCTOS_COMIDA_FALLBACK !== 'undefined' ? PRODUCTOS_COMIDA_FALLBACK : [];
+          }
+          renderMenu();
+        }
+
+        function renderMenu() {
+          const cont = document.getElementById('lista-menu');
+          const titulo = document.getElementById('titulo-seccion');
+
+          let filtrados = allProductos;
+
+          if (categoriaActiva !== 'Todos') {
+            filtrados = filtrados.filter(p => p.categoria === categoriaActiva);
+          }
+          if (busqueda.trim()) {
+            const q = busqueda.trim().toLowerCase();
+            filtrados = filtrados.filter(p =>
+              p.nombre.toLowerCase().includes(q) ||
+              (p.descripcion || '').toLowerCase().includes(q)
+            );
+          }
+
+          titulo.innerHTML = `<span class="section-title">${categoriaActiva === 'Todos' ? 'Todos los Platillos' : categoriaActiva} <small class="fs-6 fw-normal text-muted ms-2">(${filtrados.length})</small></span>`;
+
+          if (!filtrados.length) {
+            cont.innerHTML = `
+              <div class="col-12 empty-menu">
+                <i class="bi bi-search"></i>
+                <h5 class="fw-bold">No encontramos nada</h5>
+                <p>Intenta con otra categoría o término de búsqueda.</p>
+              </div>`;
+            return;
+          }
+
+          const catIcons = { Pizzas: '🍕', Hamburguesas: '🍔', Ensaladas: '🥗', Pastas: '🍝', Sushi: '🍣', Postres: '🍰', Bebidas: '🥤' };
+
+          cont.innerHTML = filtrados.map(p => {
+            const priceText = typeof formatPrice === 'function' ? formatPrice(p.precio) : '$' + Number(p.precio).toFixed(2);
+            const cat = p.categoria || '';
+            const icon = catIcons[cat] || '';
+            return `
+            <div class="col-sm-6 col-lg-4 col-xl-3">
+              <div class="food-card">
+                <div class="img-container">
+                  <img src="${escapeHtml(p.imagen || '')}" alt="${escapeHtml(p.nombre)}" loading="lazy">
+                  ${cat ? `<span class="cat-tag">${icon} ${escapeHtml(cat)}</span>` : ''}
+                  <span class="price-tag">${priceText}</span>
+                </div>
+                <div class="card-body">
+                  <h3>${escapeHtml(p.nombre)}</h3>
+                  <p>${escapeHtml(p.descripcion || '')}</p>
+                  <button class="btn-add-food" data-id="${p.id}">
+                    <i class="bi bi-cart-plus me-2"></i>Añadir al carrito
+                  </button>
+                </div>
+              </div>
+            </div>`;
+          }).join('');
+
+          // Eventos para agregar al carrito
+          cont.querySelectorAll('.btn-add-food').forEach(btn => {
+            btn.addEventListener('click', async () => {
+              if (!getToken()) { window.location.href = '/login.html'; return; }
+              const id = parseInt(btn.dataset.id, 10);
+              const originalHtml = btn.innerHTML;
+              btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Añadiendo...';
+              btn.disabled = true;
+              try {
+                await fetchJson(`${API_BASE}/api/carrito`, {
+                  method: 'POST',
+                  headers: authHeaders(),
+                  body: JSON.stringify({ producto_id: id, cantidad: 1 })
+                });
+                btn.innerHTML = '<i class="bi bi-check2 me-2"></i>Añadido';
+                btn.classList.add('success');
+                setTimeout(() => {
+                  btn.innerHTML = originalHtml;
+                  btn.classList.remove('success');
+                  btn.disabled = false;
+                }, 2000);
+              } catch (e) {
+                showAlert('alertas', e.message, 'danger');
+                btn.innerHTML = originalHtml;
+                btn.disabled = false;
+              }
+            });
+          });
+        }
+
+        // Filtro por categoría
+        document.querySelectorAll('.cat-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            categoriaActiva = btn.dataset.cat;
+            renderMenu();
+          });
+        });
+
+        // Buscador
+        document.getElementById('searchInput').addEventListener('input', e => {
+          busqueda = e.target.value;
+          renderMenu();
+        });
+
+        cargarProductos();
+      })();
+    </script>
+  </body>
+</html>
