@@ -1,85 +1,111 @@
 const express = require('express');
 const { authRequired } = require('../middleware/auth');
-const carritoRouter = require('./carrito');
-const { PRODUCTOS_DEMO } = require('../config/productosDemo');
-
-// Lista en memoria para simulación sin base de datos
-let PEDIDOS = [];
-let nextPedidoId = 1;
-let productos = [...PRODUCTOS_DEMO]; // Simulación del catálogo global
+const { conectarDB } = require('../config/db');
 
 const router = express.Router();
 
 /** Crear pedido (Checkout) */
-router.post('/', authRequired, (req, res) => {
+router.post('/', authRequired, async (req, res) => {
   const usuarioId = req.user.id;
-  const carrito = carritoRouter.get_CARRITO_USER(usuarioId);
-  
-  if (!carrito || carrito.length === 0) {
-    return res.status(400).json({ ok: false, mensaje: 'El carrito está vacío' });
-  }
 
-  let total = 0;
-  const itemsParaInsertar = [];
+  try {
+    const db = await conectarDB();
+    
+    const items = await db.all(
+      `SELECT c.producto_id, c.cantidad, p.nombre, p.precio, p.stock 
+       FROM carrito c
+       JOIN productos p ON c.producto_id = p.id
+       WHERE c.usuario_id = ?`,
+      [usuarioId]
+    );
 
-  // Validar stock y calcular total
-  for (const linea of carrito) {
-    const prod = productos.find(p => p.id === linea.producto_id);
-    if (!prod) {
-      return res.status(400).json({ ok: false, mensaje: `El producto ID ${linea.producto_id} no existe` });
-    }
-    if (linea.cantidad > prod.stock) {
-      return res.status(400).json({ ok: false, mensaje: `Stock insuficiente para ${prod.nombre}` });
+    if (!items || items.length === 0) {
+      return res.status(400).json({ ok: false, mensaje: 'El carrito está vacío' });
     }
 
-    const subtotal = prod.precio * linea.cantidad;
-    total += subtotal;
+    let total = 0;
+    
+    // Validar stock de todos los productos primero
+    for (const item of items) {
+      if (item.cantidad > item.stock) {
+        return res.status(400).json({ ok: false, mensaje: `Stock insuficiente para ${item.nombre}` });
+      }
+      total += item.precio * item.cantidad;
+    }
 
-    itemsParaInsertar.push({
-      producto_id: prod.id,
-      cantidad: linea.cantidad,
-      precio_unitario: prod.precio,
-      nombre: prod.nombre
-    });
+    // Iniciar transacción
+    await db.run('BEGIN TRANSACTION');
+
+    try {
+      const fechaActual = new Date().toISOString();
+      const resPedido = await db.run(
+        'INSERT INTO pedidos (usuario_id, total, estado, fecha) VALUES (?, ?, ?, ?)',
+        [usuarioId, total, 'completado', fechaActual]
+      );
+      const pedidoId = resPedido.lastID;
+
+      for (const item of items) {
+        await db.run(
+          'UPDATE productos SET stock = stock - ? WHERE id = ?',
+          [item.cantidad, item.producto_id]
+        );
+
+        await db.run(
+          'INSERT INTO pedido_items (pedido_id, producto_id, cantidad, precio_unitario) VALUES (?, ?, ?, ?)',
+          [pedidoId, item.producto_id, item.cantidad, item.precio]
+        );
+      }
+
+      await db.run('DELETE FROM carrito WHERE usuario_id = ?', [usuarioId]);
+
+      await db.run('COMMIT');
+
+      return res.status(201).json({
+        ok: true,
+        mensaje: 'Pedido realizado correctamente',
+        pedidoId: pedidoId
+      });
+    } catch (txError) {
+      await db.run('ROLLBACK');
+      throw txError;
+    }
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({ ok: false, mensaje: 'Error al procesar el pedido' });
   }
-
-  // Descontar stock
-  for (const item of itemsParaInsertar) {
-    const prod = productos.find(p => p.id === item.producto_id);
-    prod.stock -= item.cantidad;
-  }
-
-  // Crear pedido
-  const nuevoPedido = {
-    id: nextPedidoId++,
-    usuario_id: usuarioId,
-    total: total,
-    estado: 'completado',
-    fecha: new Date().toISOString(),
-    items: itemsParaInsertar
-  };
-
-  PEDIDOS.push(nuevoPedido);
-  carritoRouter.clear_CARRITO_USER(usuarioId);
-
-  return res.status(201).json({
-    ok: true,
-    mensaje: 'Pedido realizado correctamente',
-    pedidoId: nuevoPedido.id
-  });
 });
 
 /** Listar pedidos */
-router.get('/', authRequired, (req, res) => {
-  let filtrados = PEDIDOS;
-  if (req.user.rol !== 'admin') {
-    filtrados = filtrados.filter(p => p.usuario_id === req.user.id);
+router.get('/', authRequired, async (req, res) => {
+  const usuarioId = req.user.id;
+  const rol = req.user.rol;
+
+  try {
+    const db = await conectarDB();
+    
+    let pedidos;
+    if (rol === 'admin') {
+      pedidos = await db.all('SELECT * FROM pedidos ORDER BY fecha DESC');
+    } else {
+      pedidos = await db.all('SELECT * FROM pedidos WHERE usuario_id = ? ORDER BY fecha DESC', [usuarioId]);
+    }
+
+    for (const pedido of pedidos) {
+      const items = await db.all(
+        `SELECT pi.cantidad, pi.precio_unitario, p.nombre, p.imagen 
+         FROM pedido_items pi
+         JOIN productos p ON pi.producto_id = p.id
+         WHERE pi.pedido_id = ?`,
+        [pedido.id]
+      );
+      pedido.items = items;
+    }
+
+    return res.json({ ok: true, pedidos });
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({ ok: false, mensaje: 'Error al obtener los pedidos' });
   }
-  
-  // Ordenar por fecha desc (como SQL)
-  filtrados.sort((a, b) => new Date(b.fecha) - new Date(a.fecha));
-  
-  return res.json({ ok: true, pedidos: filtrados });
 });
 
 module.exports = router;

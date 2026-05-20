@@ -1,27 +1,18 @@
-const mysql = require('mysql2/promise');
-require('dotenv').config();
-
-const passwords = ['', 'root', 'admin', '1234', '123456', 'root123', 'Admin123!', 'password', '12345678', 'mysql', 'user', 'developer'];
+const { conectarDB } = require('./config/db');
 
 async function test() {
-  for (const pw of passwords) {
-    console.log(`Testing with password: "${pw}"`);
-    try {
-      const conn = await mysql.createConnection({
-        host: process.env.DB_HOST || 'localhost',
-        port: Number(process.env.DB_PORT) || 3306,
-        user: process.env.DB_USER || 'root',
-        password: pw
-      });
-      console.log(`SUCCESS! Password is: "${pw}"`);
-      await conn.end();
-      process.exit(0);
-    } catch (e) {
-      console.log(`Failed: ${e.code}`);
-    }
+  console.log('Probando conexión a la base de datos SQLite...');
+  try {
+    const db = await conectarDB();
+    const tables = await db.all("SELECT name FROM sqlite_master WHERE type='table'");
+    console.log('Tablas encontradas en la base de datos:');
+    tables.forEach(t => console.log(`  - ${t.name}`));
+    console.log('\n¡Conexión exitosa! SQLite está listo para usarse.');
+    process.exit(0);
+  } catch (e) {
+    console.error('Error al conectar a la base de datos:', e.message);
+    process.exit(1);
   }
-  console.log('None of the common passwords worked.');
-  process.exit(1);
 }
 
 test();

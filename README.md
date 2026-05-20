@@ -2,7 +2,7 @@
 
 ShopEasy es una aplicación web de comercio electrónico para la venta de comida. Permite a los usuarios explorar un catálogo de platillos, agregar productos al carrito y realizar pedidos de manera sencilla. Incluye un panel de administración para gestionar el inventario.
 
-Este proyecto utiliza una arquitectura **cliente-servidor** con una **API REST** en Node.js (Express), autenticación segura con **JWT + bcrypt**, y una interfaz moderna desarrollada en **HTML, CSS y JavaScript** (Bootstrap 5 + Poppins).
+Este proyecto utiliza una arquitectura **cliente-servidor** con una **API REST** en Node.js (Express), autenticación segura con **JWT + bcrypt**, y almacenamiento de datos mediante **SQLite**, ofreciendo una base de datos real, relacional y persistente sin necesidad de configuraciones externas.
 
 ##  Funcionalidades Principales
 
@@ -10,8 +10,8 @@ Este proyecto utiliza una arquitectura **cliente-servidor** con una **API REST**
 2. **Inicio de Sesión**: Autenticación segura mediante **JWT (JSON Web Tokens)**.
 3. **Catálogo de Comida**: 14 platillos organizados en 7 categorías (Pizzas, Hamburguesas, Ensaladas, Pastas, Sushi, Postres, Bebidas).
 4. **Menú con Filtros**: Filtra por categoría o busca cualquier platillo en tiempo real.
-5. **Carrito de Compras**: Agrega, elimina productos y visualiza el total antes de confirmar.
-6. **Gestión de Pedidos**: Al confirmar la compra, el pedido queda registrado con fecha y total.
+5. **Carrito de Compras**: Agrega, elimina productos y visualiza el total antes de confirmar (los datos persisten en la base de datos).
+6. **Gestión de Pedidos**: Al confirmar la compra, el pedido queda registrado de forma atómica usando transacciones SQL.
 7. **Historial de Pedidos**: Cada usuario puede ver sus pedidos anteriores en "Mis Pedidos".
 8. **Panel de Administración**: El administrador puede crear, editar y eliminar productos del catálogo.
 
@@ -23,25 +23,27 @@ Este proyecto utiliza una arquitectura **cliente-servidor** con una **API REST**
 | Backend | Node.js, Express.js |
 | Autenticación | JSON Web Tokens (JWT), bcrypt |
 | Estilos | Google Fonts (Poppins), Bootstrap Icons |
-| Almacenamiento | Memoria del servidor (sin MySQL requerido) |
+| Almacenamiento | SQLite (Base de datos relacional integrada) |
 
 ##  Estructura del Proyecto
 
 ```
 melo/
+├── database/
+│   └── schema.sql          ← Diseño de tablas (usuarios, productos, pedidos, carrito)
 ├── backend/
 │   ├── server.js           ← Servidor principal (Express)
 │   ├── .env                ← Variables de entorno
 │   ├── config/
-│   │   ├── db.js           ← Configuración de almacenamiento
-│   │   └── productosDemo.js← Catálogo base de comida
+│   │   ├── db.js           ← Conexión e inicialización de SQLite
+│   │   └── productosDemo.js← Catálogo base de comida para carga inicial
 │   ├── middleware/
 │   │   └── auth.js         ← Verificación de tokens JWT
 │   └── routes/
-│       ├── usuarios.js     ← Registro y login
-│       ├── productos.js    ← CRUD del catálogo
-│       ├── carrito.js      ← Gestión del carrito
-│       └── pedidos.js      ← Creación y consulta de pedidos
+│       ├── usuarios.js     ← Registro, login y listado
+│       ├── productos.js    ← CRUD de productos en base de datos
+│       ├── carrito.js      ← Gestión persistente del carrito
+│       └── pedidos.js      ← Transacciones de compra e historial
 └── frontend/
     ├── index.html          ← Página principal
     ├── menu.html           ← Menú completo con filtros
@@ -83,6 +85,7 @@ melo/
    ```bash
    node server.js
    ```
+   *Nota: Al arrancar por primera vez, el servidor creará automáticamente el archivo de base de datos `database/shopeasy.db` e insertará los productos iniciales y el usuario administrador.*
 
 5. Abre tu navegador en:
    ```
@@ -96,9 +99,9 @@ Para detener el servidor presiona **Ctrl + C** en la terminal.
 | Rol | Acceso |
 |---|---|
 | **cliente** | Ver menú, agregar al carrito, hacer pedidos, ver historial |
-| **admin** | Todo lo anterior + gestionar productos en `/admin.html` |
+| **admin** | Todo lo anterior + gestionar productos en `/admin.html` (Email: `admin@shopeasy.com` / Clave: `Admin123!`) |
 
 ##  Notas
 
-- No se requiere instalar MySQL ni XAMPP. El sistema funciona completamente con almacenamiento en memoria.
-- Los datos (usuarios y pedidos) se reinician al apagar el servidor, lo cual es ideal para demostraciones.
+- El sistema utiliza SQLite, por lo que **no es necesario** instalar XAMPP, phpMyAdmin ni MySQL en el equipo. La base de datos es auto-contenida en un solo archivo.
+- Los datos se guardan de forma permanente en el archivo `database/shopeasy.db`, permitiendo probar el flujo completo de compras, creación de usuarios y panel administrativo sin pérdida de información al reiniciar el servidor.

@@ -1,65 +1,103 @@
 const express = require('express');
-const { PRODUCTOS_DEMO } = require('../config/productosDemo');
 const { authRequired, adminOnly } = require('../middleware/auth');
+const { conectarDB } = require('../config/db');
 
 const router = express.Router();
-let productos = [...PRODUCTOS_DEMO];
-let nextId = 15;
 
 /** Catálogo público */
-router.get('/', (req, res) => {
-  return res.json({ ok: true, productos });
+router.get('/', async (req, res) => {
+  try {
+    const db = await conectarDB();
+    const productos = await db.all('SELECT * FROM productos');
+    return res.json({ ok: true, productos });
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({ ok: false, mensaje: 'Error al obtener los productos' });
+  }
 });
 
 /** Crear producto (admin) */
-router.post('/', authRequired, adminOnly, (req, res) => {
+router.post('/', authRequired, adminOnly, async (req, res) => {
   const { nombre, descripcion, precio, stock, categoria, imagen } = req.body;
   if (!nombre || precio === undefined) {
     return res.status(400).json({ ok: false, mensaje: 'Nombre y precio obligatorios' });
   }
-  const nuevo = {
-    id: nextId++,
-    nombre: nombre.trim(),
-    descripcion: descripcion || '',
-    precio: Number(precio),
-    stock: Number(stock) || 0,
-    categoria: categoria || 'General',
-    imagen: imagen || null
-  };
-  productos.push(nuevo);
-  return res.status(201).json({ ok: true, mensaje: 'Producto creado', id: nuevo.id });
+  
+  try {
+    const db = await conectarDB();
+    const result = await db.run(
+      'INSERT INTO productos (nombre, descripcion, precio, stock, categoria, imagen) VALUES (?, ?, ?, ?, ?, ?)',
+      [
+        nombre.trim(),
+        descripcion || '',
+        Number(precio),
+        Number(stock) || 0,
+        categoria || 'General',
+        imagen || null
+      ]
+    );
+    return res.status(201).json({ ok: true, mensaje: 'Producto creado', id: result.lastID });
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({ ok: false, mensaje: 'Error al crear el producto' });
+  }
 });
 
 /** Editar producto (admin) */
-router.put('/:id', authRequired, adminOnly, (req, res) => {
+router.put('/:id', authRequired, adminOnly, async (req, res) => {
   const id = parseInt(req.params.id);
-  const index = productos.findIndex(p => p.id === id);
-  if (index === -1) {
-    return res.status(404).json({ ok: false, mensaje: 'Producto no encontrado' });
-  }
-  
   const { nombre, descripcion, precio, stock, categoria, imagen } = req.body;
-  productos[index] = {
-    ...productos[index],
-    nombre: nombre || productos[index].nombre,
-    descripcion: descripcion !== undefined ? descripcion : productos[index].descripcion,
-    precio: precio !== undefined ? Number(precio) : productos[index].precio,
-    stock: stock !== undefined ? Number(stock) : productos[index].stock,
-    categoria: categoria || productos[index].categoria,
-    imagen: imagen !== undefined ? imagen : productos[index].imagen
-  };
-  return res.json({ ok: true, mensaje: 'Producto actualizado' });
+  
+  try {
+    const db = await conectarDB();
+    const prod = await db.get('SELECT * FROM productos WHERE id = ?', [id]);
+    if (!prod) {
+      return res.status(404).json({ ok: false, mensaje: 'Producto no encontrado' });
+    }
+    
+    await db.run(
+      `UPDATE productos SET 
+        nombre = ?, 
+        descripcion = ?, 
+        precio = ?, 
+        stock = ?, 
+        categoria = ?, 
+        imagen = ? 
+      WHERE id = ?`,
+      [
+        nombre !== undefined ? nombre.trim() : prod.nombre,
+        descripcion !== undefined ? descripcion : prod.descripcion,
+        precio !== undefined ? Number(precio) : prod.precio,
+        stock !== undefined ? Number(stock) : prod.stock,
+        categoria !== undefined ? categoria : prod.categoria,
+        imagen !== undefined ? imagen : prod.imagen,
+        id
+      ]
+    );
+    return res.json({ ok: true, mensaje: 'Producto actualizado' });
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({ ok: false, mensaje: 'Error al actualizar el producto' });
+  }
 });
 
 /** Eliminar producto (admin) */
-router.delete('/:id', authRequired, adminOnly, (req, res) => {
+router.delete('/:id', authRequired, adminOnly, async (req, res) => {
   const id = parseInt(req.params.id);
-  const initialLength = productos.length;
-  productos = productos.filter(p => p.id !== id);
-  if (productos.length === initialLength) {
-    return res.status(404).json({ ok: false, mensaje: 'Producto no encontrado' });
+  
+  try {
+    const db = await conectarDB();
+    const prod = await db.get('SELECT * FROM productos WHERE id = ?', [id]);
+    if (!prod) {
+      return res.status(404).json({ ok: false, mensaje: 'Producto no encontrado' });
+    }
+    
+    await db.run('DELETE FROM productos WHERE id = ?', [id]);
+    return res.json({ ok: true, mensaje: 'Producto eliminado' });
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({ ok: false, mensaje: 'Error al eliminar el producto' });
   }
-  return res.json({ ok: true, mensaje: 'Producto eliminado' });
 });
 
 module.exports = router;
